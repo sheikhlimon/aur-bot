@@ -34,8 +34,9 @@ Operational guidelines for AI agents working in `aur-bot`.
   `cd packages/<pkgname> && makepkg -f --nodeps`
 
 ## Manual Package Patching Protocol
-1. Edit `packages/<pkgname>/PKGBUILD` (add patches or dependencies) and increment `pkgrel`.
-2. Regenerate metadata: `makepkg --printsrcinfo > .SRCINFO`.
-3. Test build: `makepkg -f --nodeps`.
-4. Commit and push: `git commit -am "fix(<pkgname>): description" && git push origin main`.
+1. Sync with automated bot commits: `git pull --ff-only origin main`.
+2. Edit `packages/<pkgname>/PKGBUILD` (add patches or dependencies) and increment `pkgrel`.
+3. Regenerate metadata: `makepkg --printsrcinfo > .SRCINFO`.
+4. Test build: `makepkg -f --nodeps`.
+5. Commit and push: `git commit -am "fix(<pkgname>): description" && git push origin main`.
    GitHub Actions validates and publishes directly to the AUR.
