@@ -6,6 +6,12 @@ on:
       - main
     paths:
       - 'packages/**'
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Space-separated package names to deploy (leave empty to detect from last commit)'
+        required: false
+        type: string
 
 jobs:
   deploy-to-aur:
@@ -34,9 +40,15 @@ jobs:
 
       - name: Detect modified packages
         id: detect
+        env:
+          INPUT_PKGS: ${{ inputs.packages }}
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          CHANGED_DIRS=$(git diff --name-only HEAD~1 HEAD | grep '^packages/' | cut -d/ -f2 | sort -u || true)
+          if [ -n "$INPUT_PKGS" ]; then
+            CHANGED_DIRS="$INPUT_PKGS"
+          else
+            CHANGED_DIRS=$(git diff --name-only HEAD~1 HEAD | grep '^packages/' | cut -d/ -f2 | sort -u | tr '\n' ' ' | sed 's/ *$//' || true)
+          fi
           echo "Detected changed packages: $CHANGED_DIRS"
           echo "pkgs=$CHANGED_DIRS" >> "$GITHUB_OUTPUT"
 
